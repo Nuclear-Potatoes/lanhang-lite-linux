@@ -98,10 +98,23 @@
                       </ItemsControl>
 
                       <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Button Content="{Binding LikeButtonText}" Classes="link"
-                                Click="OnLikeClick" Tag="{Binding FeedId}" />
-                        <Button Content="{Binding CommentCountText}" Classes="link"
-                                Click="OnCommentClick" Tag="{Binding FeedId}" />
+                        <Button Classes="link" Click="OnLikeClick" Tag="{Binding FeedId}"
+                                ToolTip.Tip="赞 / 取消赞">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Classes="link-icon" Data="{StaticResource IconHeart}"
+                                  IsVisible="{Binding !LikedByMe}" />
+                            <Path Classes="link-icon liked" Data="{StaticResource IconHeart}"
+                                  IsVisible="{Binding LikedByMe}" />
+                            <TextBlock Text="{Binding LikeButtonText}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                        <Button Classes="link" Click="OnCommentClick" Tag="{Binding FeedId}"
+                                ToolTip.Tip="写评论">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Path Classes="link-icon" Data="{StaticResource IconComment}" />
+                            <TextBlock Text="{Binding CommentCountText}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
                       </StackPanel>
                     </StackPanel>
                   </Grid>

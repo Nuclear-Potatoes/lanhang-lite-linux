@@ -12,6 +12,10 @@
       <StreamGeometry x:Key="IconGqhw">M2.5 4 H7 V18 H2.5 Z M8.3 4 H12.8 V18 H8.3 Z M14.6 5.4 L17.5 4.5 L19 16.5 L16.1 17.4 Z</StreamGeometry>
       <StreamGeometry x:Key="IconSettings">M18.41 8.21 L18.41 11.79 L15.93 11.81 L15.47 12.91 L17.21 14.68 L14.68 17.21 L12.91 15.47 L11.81 15.93 L11.79 18.41 L8.21 18.41 L8.19 15.93 L7.09 15.47 L5.32 17.21 L2.79 14.68 L4.53 12.91 L4.07 11.81 L1.59 11.79 L1.59 8.21 L4.07 8.19 L4.53 7.09 L2.79 5.32 L5.32 2.79 L7.09 4.53 L8.19 4.07 L8.21 1.59 L11.79 1.59 L11.81 4.07 L12.91 4.53 L14.68 2.79 L17.21 5.32 L15.47 7.09 L15.93 8.19 Z M10 6.4 A3.6 3.6 0 1 0 10 13.6 A3.6 3.6 0 1 0 10 6.4 Z</StreamGeometry>
 
+      <!-- 工作圈互动图标：画在 16×16 网格上，线宽与侧栏图标同一套描边语言 -->
+      <StreamGeometry x:Key="IconHeart">M8 13.6 C5.9 11.9 2.2 9.2 2.2 6.1 C2.2 4.2 3.7 2.8 5.5 2.8 C6.6 2.8 7.5 3.4 8 4.3 C8.5 3.4 9.4 2.8 10.5 2.8 C12.3 2.8 13.8 4.2 13.8 6.1 C13.8 9.2 10.1 11.9 8 13.6 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconComment">M3.1 2.6 H12.9 A1.5 1.5 0 0 1 14.4 4.1 V9.3 A1.5 1.5 0 0 1 12.9 10.8 H6.9 L4.1 13.2 V10.8 H3.1 A1.5 1.5 0 0 1 1.6 9.3 V4.1 A1.5 1.5 0 0 1 3.1 2.6 Z</StreamGeometry>
+
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="CardBackgroundBrush" Color="#F2FFFFFF" />
@@ -117,6 +121,24 @@
 
   <Style Selector="Button.link:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SubtleFillBrush}" />
+  </Style>
+
+  <!-- 工作圈「赞 / 评论」前面的图标：与侧栏同一套描边，尺寸小一号 -->
+  <Style Selector="Path.link-icon">
+    <Setter Property="Width" Value="15" />
+    <Setter Property="Height" Value="15" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Stroke" Value="{DynamicResource SecondaryTextBrush}" />
+    <Setter Property="StrokeThickness" Value="1.3" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- 已点赞：实心，用点赞行同一个粉色，一眼能看出状态 -->
+  <Style Selector="Path.link-icon.liked">
+    <Setter Property="Fill" Value="#C2557A" />
+    <Setter Property="Stroke" Value="#C2557A" />
   </Style>
 
   <Style Selector="Button.nav">
