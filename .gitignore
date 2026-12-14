@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+.nuget/
+.test-data/
+*.user
+
+# 上游 Windows 端的参考源码，不随本仓库分发
+upstream/
+
+# 本地验证用的截图与临时输出
+.local-check/

@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lanhang.Linux.ViewModels"
+        xmlns:controls="using:Lanhang.Linux.Controls"
+        x:Class="Lanhang.Linux.Views.MomentProfileDialog"
+        x:DataType="vm:MomentProfileViewModel"
+        Title="个人主页" Width="620" Height="680"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="20,16">
+
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+      <Border Width="56" Height="56" CornerRadius="28" ClipToBounds="True"
+              Background="{DynamicResource SubtleFillBrush}">
+        <Panel>
+          <TextBlock Text="{Binding Initial}" FontSize="22"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     IsVisible="{Binding HasNoAvatar}" />
+          <controls:RemoteImage SourceUrl="{Binding AvatarUrl}"
+                                Width="56" Height="56" Stretch="UniformToFill" />
+        </Panel>
+      </Border>
+
+      <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+        <TextBlock Text="{Binding DisplayName}" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding Subtitle}" Classes="hint" />
+      </StackPanel>
+
+      <Button Grid.Column="2" Content="{Binding BlockLabel}"
+              Command="{Binding ToggleBlockCommand}"
+              IsVisible="{Binding CanBlock}" VerticalAlignment="Center" />
+    </Grid>
+
+    <StackPanel Grid.Row="1" Margin="0,14,0,8" Spacing="6">
+      <controls:InfoBar Title="个人主页" IsOpen="{Binding HasError}"
+                        Message="{Binding ErrorMessage}" Severity="Error" />
+      <ItemsControl ItemsSource="{Binding InfoRows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:ProfileInfoRow">
+            <Grid ColumnDefinitions="110,*" Margin="0,1">
+              <TextBlock Text="{Binding Label}" Classes="hint" />
+              <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ProgressBar Height="4" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+    </StackPanel>
+
+    <Border Grid.Row="2" Classes="card">
+      <ScrollViewer>
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding Feeds}" Margin="4">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:ProfileFeedItem">
+                <Border Padding="14,10" BorderBrush="{DynamicResource DividerBrush}"
+                        BorderThickness="0,0,0,1">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding TimeText}" Classes="hint" />
+                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13"
+                               IsVisible="{Binding HasText}" />
+                    <Border CornerRadius="4" ClipToBounds="True" Width="120" Height="120"
+                            HorizontalAlignment="Left" IsVisible="{Binding HasMedia}"
+                            Background="{DynamicResource SubtleFillBrush}">
+                      <controls:RemoteImage SourceUrl="{Binding FirstMediaUrl}"
+                                            Stretch="UniformToFill" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="还没有动态" Classes="hint" Margin="16"
+                     IsVisible="{Binding ShowEmptyState}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Lanhang.Linux.Controls.InfoBar">
+  <Border x:Name="Root"
+          CornerRadius="4"
+          Padding="12,8"
+          Margin="0,0,0,8"
+          Background="{DynamicResource InfoBarErrorBackground}">
+    <Grid ColumnDefinitions="Auto,*">
+      <TextBlock x:Name="IconText" Text="!" FontWeight="Bold" Margin="0,0,10,0"
+                 VerticalAlignment="Top" />
+      <StackPanel Grid.Column="1" Spacing="2">
+        <TextBlock x:Name="TitleText" FontWeight="SemiBold" FontSize="13"
+                   Foreground="{DynamicResource InfoBarForeground}" />
+        <TextBlock x:Name="MessageText" FontSize="12" TextWrapping="Wrap"
+                   Foreground="{DynamicResource InfoBarForeground}" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

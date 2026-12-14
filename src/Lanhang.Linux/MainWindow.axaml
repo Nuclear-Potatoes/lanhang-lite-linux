@@ -1,0 +1,94 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Lanhang.Linux.MainWindow"
+        Title="蓝航 Lite"
+        Width="1180" Height="760"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ShellBackgroundBrush}">
+  <Grid RowDefinitions="48,*">
+
+    <!-- 自绘标题栏：48px，可拖动；窗口按钮由窗口管理器绘制 -->
+    <Border x:Name="TitleBar" Grid.Row="0" Padding="16,0"
+            Background="{DynamicResource ShellBackgroundBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Image Width="20" Height="20" Source="avares://Lanhang.Linux/Assets/app-64.png" />
+          <TextBlock Text="蓝航 Lite" FontSize="13" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" x:Name="HeaderTitle" Text="课表" FontSize="13"
+                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource SecondaryTextBrush}" />
+      </Grid>
+    </Border>
+
+    <Grid x:Name="ContentGrid" Grid.Row="1" ColumnDefinitions="220,*">
+      <Border x:Name="NavPane" Grid.Column="0" Padding="8"
+              Background="{DynamicResource ShellBackgroundBrush}"
+              BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="*,Auto">
+          <StackPanel Spacing="2">
+            <Button x:Name="NavSchedule" Classes="nav" Tag="schedule" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconCalendar}" />
+                <TextBlock Classes="nav-label" Text="课表" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavGrades" Classes="nav" Tag="grades" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconGrades}" />
+                <TextBlock Classes="nav-label" Text="成绩" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavCampusNet" Classes="nav" Tag="campusnet" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconGlobe}" />
+                <TextBlock Classes="nav-label" Text="校园网" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavMoments" Classes="nav" Tag="moments" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconChat}" />
+                <TextBlock Classes="nav-label" Text="工作圈" />
+              </StackPanel>
+            </Button>
+
+            <Separator Margin="8,6" Background="{DynamicResource DividerBrush}" />
+
+            <Button x:Name="NavWorkbench" Classes="nav" Tag="workbench" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconWorkbench}" />
+                <TextBlock Classes="nav-label" Text="办事大厅" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="NavGqhw" Classes="nav" Tag="gqhw" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconGqhw}" />
+                <TextBlock Classes="nav-label" Text="赣青二课" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+
+          <StackPanel Grid.Row="1" Spacing="2">
+            <Separator Margin="8,4" Background="{DynamicResource DividerBrush}" />
+            <Button x:Name="NavSettings" Classes="nav" Tag="settings" Click="OnNavClick"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Path Classes="nav-icon" Data="{StaticResource IconSettings}" />
+                <TextBlock Classes="nav-label" Text="设置" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ContentControl x:Name="ContentHost" Grid.Column="1" />
+    </Grid>
+  </Grid>
+</Window>

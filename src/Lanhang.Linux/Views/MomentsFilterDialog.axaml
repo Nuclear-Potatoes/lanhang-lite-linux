@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lanhang.Linux.ViewModels"
+        xmlns:controls="using:Lanhang.Linux.Controls"
+        x:Class="Lanhang.Linux.Views.MomentsFilterDialog"
+        x:DataType="vm:MomentsFilterViewModel"
+        Title="工作圈过滤" Width="600" Height="620"
+        WindowStartupLocation="CenterOwner">
+  <ScrollViewer>
+    <StackPanel Margin="20,16" Spacing="16">
+
+      <StackPanel Spacing="2">
+        <TextBlock Text="过滤设置" Classes="dialog-title" />
+        <TextBlock Classes="hint" Text="只影响本机显示，不改服务端数据；改动立即生效。" />
+      </StackPanel>
+
+      <Border Classes="settings-row">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2">
+            <TextBlock Text="隐藏广告 / 推广" FontSize="13" />
+            <TextBlock Classes="hint" Text="按内置规则识别，失物招领不会被误伤" />
+          </StackPanel>
+          <CheckBox Grid.Column="1" IsChecked="{Binding AdEnabled, Mode=TwoWay}" />
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="自定义关键词" Classes="section-header" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding NewKeyword, Mode=TwoWay}" Watermark="例如：拼车、出二手" />
+          <Button Grid.Column="1" Content="添加" Command="{Binding AddKeywordCommand}" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Keywords}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <Border Classes="settings-row" Padding="12,8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="13" />
+                  <Button Grid.Column="1" Content="移除" Classes="link"
+                          Click="OnRemoveKeywordClick" Tag="{Binding}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="还没有自定义关键词" Classes="hint" IsVisible="{Binding HasNoKeywords}" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="屏蔽的人" Classes="section-header" />
+        <ItemsControl ItemsSource="{Binding Blocked}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:BlockedPersonItem">
+              <Border Classes="settings-row" Padding="12,8">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <Border Width="30" Height="30" CornerRadius="15"
+                          Background="{DynamicResource SubtleFillBrush}" ClipToBounds="True">
+                    <Panel>
+                      <TextBlock Text="{Binding Initial}" HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" FontSize="12"
+                                 IsVisible="{Binding HasNoAvatar}" />
+                      <controls:RemoteImage SourceUrl="{Binding AvatarUrl}"
+                                            Width="30" Height="30" Stretch="UniformToFill" />
+                    </Panel>
+                  </Border>
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13"
+                             VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Content="解除" Classes="link"
+                          Click="OnUnblockClick" Tag="{Binding}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="还没有屏蔽任何人" Classes="hint" IsVisible="{Binding HasNoBlocked}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

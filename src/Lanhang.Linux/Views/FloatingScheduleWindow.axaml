@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Lanhang.Linux.Views.FloatingScheduleWindow"
+        x:CompileBindings="False"
+        SystemDecorations="None" Topmost="True" ShowInTaskbar="False"
+        Width="320" SizeToContent="Height" CanResize="False"
+        TransparencyLevelHint="Transparent" Background="Transparent">
+
+  <Border x:Name="RootBorder" Classes="floating-card" Margin="8">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+
+      <!-- 只有标题行负责拖动；卡片主体留给双击展开，否则按下即抓指针会吞掉双击 -->
+      <Grid Grid.Row="0" x:Name="DragHandle" ColumnDefinitions="*,Auto"
+            Background="Transparent" PointerPressed="OnDragAreaPressed">
+        <TextBlock x:Name="TitleText" Text="第 1 周" Classes="floating-title" />
+        <Button Grid.Column="1" x:Name="CloseButton" Content="×"
+                Classes="floating-close" ToolTip.Tip="关闭悬浮课表" />
+      </Grid>
+
+      <TextBlock Grid.Row="1" x:Name="StageText" Text="" Classes="floating-hint" />
+
+      <!-- 紧凑态：下一节课 -->
+      <StackPanel Grid.Row="2" x:Name="CompactPanel" Spacing="2">
+        <TextBlock x:Name="NextName" Text="" Classes="floating-course"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="NextDetail" Text="" Classes="floating-hint"
+                   TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <!-- 展开态：全天课程 -->
+      <ScrollViewer Grid.Row="2" x:Name="ExpandedPanel" MaxHeight="400" IsVisible="False"
+                    VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="CourseList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="floating-item">
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Text="{Binding Period}" Classes="floating-period" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Name}" Classes="floating-course" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Classes="floating-hint" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <TextBlock Grid.Row="3" x:Name="HintText" Text="双击展开全天课程"
+                 Classes="floating-hint" />
+    </Grid>
+  </Border>
+</Window>

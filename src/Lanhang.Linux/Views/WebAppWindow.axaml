@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Lanhang.Linux.Views.WebAppWindow"
+        Title="网页"
+        MinWidth="360" MinHeight="480"
+        Width="525" Height="1000"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*">
+
+    <Border Grid.Row="0" Padding="12,8" Background="{DynamicResource ShellBackgroundBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="TitleText" Text="" VerticalAlignment="Center"
+                   FontSize="13" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="BackButton" Content="←" Click="OnBackClick" Classes="toolbar toolbar-icon"
+                  IsEnabled="False" ToolTip.Tip="后退" />
+          <Button x:Name="ForwardButton" Content="→" Click="OnForwardClick" Classes="toolbar toolbar-icon"
+                  IsEnabled="False" ToolTip.Tip="前进" />
+          <Button Content="刷新" Click="OnReloadClick" Classes="toolbar" />
+          <Button Content="在浏览器打开" Click="OnOpenExternalClick" Classes="toolbar" />
+          <Button Content="关闭" Click="OnCloseClick" Classes="toolbar" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- 网页区域：由 WebKitEmbeddedView 把 WebKitGTK 窗口重挂进来 -->
+    <Border Grid.Row="1" x:Name="BrowserHost" />
+  </Grid>
+</Window>

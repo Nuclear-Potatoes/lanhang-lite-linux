@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lanhang.Linux.ViewModels"
+             xmlns:controls="using:Lanhang.Linux.Controls"
+             x:Class="Lanhang.Linux.Views.CampusNetPage"
+             x:DataType="vm:CampusNetViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="24,16,24,24" Spacing="16" HorizontalAlignment="Stretch">
+
+      <Grid>
+        <StackPanel>
+          <TextBlock Text="校园网" Classes="page-title" />
+          <TextBlock Classes="hint" Text="走原生协议认证，不需要打开浏览器登录门户。" />
+        </StackPanel>
+        <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                Content="重新检测" Command="{Binding RefreshCommand}" />
+      </Grid>
+
+      <controls:InfoBar Title="校园网" IsOpen="{Binding HasError}"
+                        Message="{Binding ErrorMessage}" Severity="Error" />
+
+      <Border Classes="card" Padding="16,12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+          <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="#2E8B57"
+                   IsVisible="{Binding IsOnline}" />
+          <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="#9E9E9E"
+                   IsVisible="{Binding IsOffline}" />
+
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="{Binding StatusTitle}" Classes="cell-title" />
+            <TextBlock Text="{Binding StatusDetail}" Classes="hint" />
+          </StackPanel>
+
+          <ProgressBar Grid.Column="2" Width="80" Height="4" IsIndeterminate="True"
+                       VerticalAlignment="Center" IsVisible="{Binding IsBusy}" />
+        </Grid>
+      </Border>
+
+      <Border Classes="card" Padding="16">
+        <StackPanel Spacing="14">
+          <TextBlock Text="账号" Classes="section-header" />
+
+          <Grid ColumnDefinitions="*,180" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="学号 / 工号" FontSize="12" />
+              <TextBox Watermark="2023xxxxxxx"
+                       Text="{Binding Account, Mode=TwoWay}"
+                       IsEnabled="{Binding IsInteractive}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="身份域" FontSize="12" />
+              <ComboBox HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Domains}"
+                        SelectedIndex="{Binding DomainIndex, Mode=TwoWay}"
+                        IsEnabled="{Binding IsInteractive}" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="密码" FontSize="12" />
+            <TextBox x:Name="PasswordBox" PasswordChar="●"
+                     Watermark="登录校园网用的密码"
+                     IsEnabled="{Binding IsInteractive}" />
+          </StackPanel>
+
+          <CheckBox Content="记住密码（AES-GCM 加密，仅本机可解密）"
+                    IsChecked="{Binding RememberPassword, Mode=TwoWay}" />
+
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Classes="accent" Content="连接校园网" Click="OnConnectClick"
+                    IsEnabled="{Binding CanConnect}" IsVisible="{Binding IsOffline}" />
+            <Button Content="断开连接" Command="{Binding DisconnectCommand}"
+                    IsEnabled="{Binding IsInteractive}" IsVisible="{Binding IsOnline}" />
+            <TextBlock Classes="hint" VerticalAlignment="Center"
+                       Text="认证成功后本机立即可以上网" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="hint"
+                 Text="提示：账号在服务端是「学号 + 身份域」。选错身份域会提示「账号不存在」，不是密码错误。" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

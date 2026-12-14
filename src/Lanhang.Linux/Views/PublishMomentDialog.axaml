@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Lanhang.Linux.ViewModels"
+        xmlns:controls="using:Lanhang.Linux.Controls"
+        x:Class="Lanhang.Linux.Views.PublishMomentDialog"
+        x:DataType="vm:PublishMomentViewModel"
+        Title="发布动态" Width="580" Height="560"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20,16">
+
+    <StackPanel>
+      <TextBlock Text="发布动态" Classes="dialog-title" />
+      <TextBlock Classes="hint" Text="文本 + 最多 9 张图。图片会先压缩再上传。" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" Margin="0,12">
+      <StackPanel Spacing="10">
+        <TextBox AcceptsReturn="True" Height="150" TextWrapping="Wrap"
+                 Watermark="分享点什么…"
+                 Text="{Binding Text, Mode=TwoWay}" />
+        <TextBlock Text="{Binding CounterText}" Classes="hint" />
+
+        <ItemsControl ItemsSource="{Binding Images}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:PublishImage">
+              <Border Margin="0,0,8,8" CornerRadius="4" ClipToBounds="True"
+                      Width="120" Height="120" Background="{DynamicResource SubtleFillBrush}">
+                <Panel>
+                  <controls:RemoteImage SourceUrl="{Binding LocalPath}" Stretch="UniformToFill" />
+                  <Button Content="×" Width="24" Height="24" Padding="0"
+                          HorizontalAlignment="Right" VerticalAlignment="Top"
+                          Margin="4" Click="OnRemoveImageClick" Tag="{Binding}" />
+                </Panel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <controls:InfoBar Title="发布" IsOpen="{Binding HasError}"
+                          Message="{Binding ErrorMessage}" Severity="Error" />
+
+        <ProgressBar Height="4" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        <TextBlock Text="{Binding ProgressText}" Classes="hint" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+      <Button Content="添加图片" Click="OnAddImagesClick" />
+      <Button Grid.Column="2" Content="发布" Classes="accent"
+              Command="{Binding PublishCommand}" IsEnabled="{Binding CanPublish}" />
+    </Grid>
+  </Grid>
+</Window>

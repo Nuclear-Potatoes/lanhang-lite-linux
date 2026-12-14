@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lanhang.Linux.ViewModels"
+             xmlns:controls="using:Lanhang.Linux.Controls"
+             x:Class="Lanhang.Linux.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="24,16,24,24" Spacing="20" HorizontalAlignment="Stretch">
+
+      <StackPanel>
+        <TextBlock Text="设置" Classes="page-title" />
+        <TextBlock Classes="hint" Text="所有开关立即生效，不需要重启。" />
+      </StackPanel>
+
+      <controls:InfoBar Title="设置有未生效项" IsOpen="{Binding HasWarning}"
+                        Message="{Binding WarningMessage}" Severity="Warning" />
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="外观" Classes="section-header" />
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="应用主题" FontSize="13" />
+              <TextBlock Text="跟随系统时会随桌面环境的亮/暗模式自动切换" Classes="hint" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" Width="160" VerticalAlignment="Center"
+                      SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}">
+              <ComboBoxItem Content="跟随系统" />
+              <ComboBoxItem Content="浅色" />
+              <ComboBoxItem Content="深色" />
+            </ComboBox>
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="提醒" Classes="section-header" />
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="课前提醒" FontSize="13" />
+              <TextBlock Text="每节课前弹一条桌面通知；寒暑假不响" Classes="hint" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                          IsChecked="{Binding ReminderEnabled, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="提前量" FontSize="13" />
+              <TextBlock Text="0 到 30 分钟；0 表示上课那一刻提醒" Classes="hint" />
+            </StackPanel>
+            <ComboBox Grid.Column="1" Width="140" VerticalAlignment="Center"
+                      SelectedIndex="{Binding LeadMinutesIndex, Mode=TwoWay}">
+              <ComboBoxItem Content="0 分钟" />
+              <ComboBoxItem Content="10 分钟" />
+              <ComboBoxItem Content="15 分钟" />
+              <ComboBoxItem Content="20 分钟" />
+              <ComboBoxItem Content="30 分钟" />
+            </ComboBox>
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="窗口" Classes="section-header" />
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="关闭时收进托盘" FontSize="13" />
+              <TextBlock Text="提醒需要进程常驻；关掉这个开关，点 ✕ 就是退出" Classes="hint" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                          IsChecked="{Binding CloseToTray, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="桌面悬浮课表" FontSize="13" />
+              <TextBlock Text="置顶小窗常显「当前周 · 今天」的课，可拖动，位置会记住" Classes="hint" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                          IsChecked="{Binding FloatingSchedule, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="开机自动启动" FontSize="13" />
+              <TextBlock Text="登录桌面后自动在后台常驻（写 ~/.config/autostart）" Classes="hint" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                          IsChecked="{Binding StartupEnabled, Mode=TwoWay}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="账号" Classes="section-header" />
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding AccountText}" FontSize="13" />
+              <TextBlock Text="{Binding AccountHint}" Classes="hint" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="退出登录" VerticalAlignment="Center"
+                    Click="OnLogoutClick" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock Text="关于" Classes="section-header" />
+
+        <Border Classes="settings-row">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="版本" FontSize="13" />
+              <TextBlock Text="非官方客户端，与南昌航空大学无隶属关系" Classes="hint" />
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="1.2.0 · linux preview"
+                       Classes="hint" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

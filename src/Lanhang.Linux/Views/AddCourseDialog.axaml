@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Lanhang.Linux.Views.AddCourseDialog"
+        Title="添加自建课程" Width="520" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <Grid Margin="20" RowDefinitions="Auto,*,Auto">
+
+    <TextBlock Grid.Row="0" Text="添加自建课程" Classes="dialog-title" Margin="0,0,0,12" />
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="课程名称" VerticalAlignment="Center" />
+          <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" Watermark="必填" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="教师" VerticalAlignment="Center" />
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="TeacherBox" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="教室" VerticalAlignment="Center" />
+          <TextBox Grid.Row="2" Grid.Column="1" x:Name="RoomBox" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="星期" VerticalAlignment="Center" />
+          <ComboBox Grid.Row="3" Grid.Column="1" x:Name="DayBox" HorizontalAlignment="Stretch" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Text="节次" VerticalAlignment="Center" />
+          <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,Auto,*">
+            <NumericUpDown x:Name="StartBox" Grid.Column="0" Minimum="1" Maximum="12" Value="1" FormatString="0" />
+            <TextBlock Grid.Column="1" Text="至" Margin="8,0" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="EndBox" Grid.Column="2" Minimum="1" Maximum="12" Value="2" FormatString="0" />
+          </Grid>
+
+          <TextBlock Grid.Row="5" Grid.Column="0" Text="周次" VerticalAlignment="Center" />
+          <Grid Grid.Row="5" Grid.Column="1" ColumnDefinitions="*,Auto,*,Auto,*">
+            <NumericUpDown x:Name="WeekStartBox" Grid.Column="0" Minimum="1" Maximum="30" Value="1" FormatString="0" />
+            <TextBlock Grid.Column="1" Text="至" Margin="8,0" VerticalAlignment="Center" />
+            <NumericUpDown x:Name="WeekEndBox" Grid.Column="2" Minimum="1" Maximum="30" Value="20" FormatString="0" />
+            <ComboBox Grid.Column="4" x:Name="OddEvenBox" Width="90" />
+          </Grid>
+        </Grid>
+
+        <TextBlock Text="已添加的自建课程" Classes="hint" Margin="0,8,0,0" />
+        <ListBox x:Name="ExistingList" MaxHeight="140" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                Spacing="8" Margin="0,16,0,0">
+      <Button Content="删除选中" x:Name="DeleteButton" />
+      <Button Content="取消" x:Name="CancelButton" />
+      <Button Content="添加" x:Name="AddButton" Classes="accent" />
+    </StackPanel>
+  </Grid>
+</Window>

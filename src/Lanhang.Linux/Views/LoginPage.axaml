@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lanhang.Linux.ViewModels"
+             xmlns:controls="using:Lanhang.Linux.Controls"
+             x:Class="Lanhang.Linux.Views.LoginPage"
+             x:DataType="vm:LoginViewModel">
+  <Grid>
+    <Border Classes="card" MaxWidth="424" Padding="32,28"
+            HorizontalAlignment="Center" VerticalAlignment="Center">
+      <StackPanel Spacing="12">
+
+        <Image Width="56" Height="56" HorizontalAlignment="Left"
+               Source="avares://Lanhang.Linux/Assets/app-256.png" />
+
+        <TextBlock Text="登录蓝航" Classes="page-title" Margin="0,4,0,0" />
+        <TextBlock Classes="hint"
+                   Text="使用学校统一身份认证账号。密码只在本机用于换取登录令牌，不会保存明文。" />
+
+        <TextBlock Text="学号 / 工号" FontSize="12" Margin="0,8,0,0" />
+        <TextBox x:Name="AccountBox" Watermark="2023xxxxxxx"
+                 Text="{Binding Account, Mode=TwoWay}" />
+
+        <TextBlock Text="密码" FontSize="12" />
+        <TextBox x:Name="PasswordBox" PasswordChar="●" />
+
+        <Button Content="登录" Classes="accent" HorizontalAlignment="Stretch"
+                Click="OnLoginClick" IsEnabled="{Binding IsInteractive}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">
+          <ProgressBar Width="120" Height="4" IsIndeterminate="True" VerticalAlignment="Center" />
+          <TextBlock Classes="hint" VerticalAlignment="Center" Text="正在验证账号…" />
+        </StackPanel>
+
+        <controls:InfoBar Title="登录失败" IsOpen="{Binding HasError}"
+                          Message="{Binding ErrorMessage}" Severity="Error" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

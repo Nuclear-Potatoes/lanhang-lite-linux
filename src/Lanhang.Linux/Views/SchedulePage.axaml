@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Lanhang.Linux.ViewModels"
+             xmlns:controls="using:Lanhang.Linux.Controls"
+             x:Class="Lanhang.Linux.Views.SchedulePage"
+             x:DataType="vm:ScheduleViewModel">
+  <Grid Margin="24,16,24,24" RowDefinitions="Auto,Auto,*">
+
+    <Grid Grid.Row="0" Margin="0,0,0,12">
+      <StackPanel>
+        <TextBlock Text="{Binding WeekTitle}" Classes="page-title" />
+        <TextBlock Text="{Binding Subtitle}" Classes="hint" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                  VerticalAlignment="Center" Spacing="8">
+        <Button Content="‹" Command="{Binding PreviousWeekCommand}"
+                IsEnabled="{Binding IsInteractive}" ToolTip.Tip="上一周" />
+        <Button Content="本周" Command="{Binding ThisWeekCommand}"
+                IsEnabled="{Binding IsInteractive}" />
+        <Button Content="›" Command="{Binding NextWeekCommand}"
+                IsEnabled="{Binding IsInteractive}" ToolTip.Tip="下一周" />
+        <Button Content="刷新" Command="{Binding RefreshCommand}"
+                IsEnabled="{Binding IsInteractive}" ToolTip.Tip="刷新（F5）" />
+        <Button Content="自建课程" Click="OnAddCourseClick" ToolTip.Tip="添加学校课表之外的课程" />
+        <Button Content="导出">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="日历文件（.ics）" Click="OnExportIcsClick" />
+              <MenuItem Header="表格文件（.csv）" Click="OnExportCsvClick" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <controls:InfoBar Grid.Row="1" Title="读取课表"
+                      IsOpen="{Binding HasError}"
+                      Message="{Binding ErrorMessage}"
+                      Severity="Warning" />
+
+    <Border Grid.Row="2" Classes="card">
+      <Grid>
+        <ScrollViewer x:Name="GridScroll" HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto">
+          <Grid x:Name="GridHost" Margin="12,6,12,12" />
+        </ScrollViewer>
+
+        <ProgressBar Width="160" Height="4" IsIndeterminate="True"
+                     VerticalAlignment="Top" IsVisible="{Binding IsBusy}" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
