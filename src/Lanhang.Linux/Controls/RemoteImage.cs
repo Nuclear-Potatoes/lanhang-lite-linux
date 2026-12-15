@@ -81,34 +81,8 @@ public class RemoteImage : Image
     {
         try
         {
-            Bitmap? bitmap;
-
-            // 本地文件（发布页的预览图）直接读盘
-            if (File.Exists(url))
-            {
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() => new Bitmap(url));
-            }
-            else
-            {
-                using var response = await Http.GetAsync(url).ConfigureAwait(false);
-                if (!response.IsSuccessStatusCode)
-                {
-                    Console.Error.WriteLine($"[image] {(int)response.StatusCode} {url}");
-                    return;
-                }
-
-                var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                if (bytes.Length == 0) return;
-
-                bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    using var stream = new MemoryStream(bytes);
-                    return new Bitmap(stream);
-                });
-            }
-
+            var bitmap = await GetBitmapAsync(url);
             if (bitmap is null) return;
-            Cache[url] = bitmap;
 
             // 赋值必须回到 UI 线程；期间控件也可能已经换了 URL
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -121,5 +95,43 @@ public class RemoteImage : Image
             Console.Error.WriteLine($"[image] 加载失败 {url}：{ex.GetType().Name} {ex.Message}");
             CrashLog.Write("RemoteImage", ex);
         }
+    }
+
+    /// <summary>
+    /// 取图（优先用缓存）。大图查看器复用它，避免同一张图再下一遍。
+    /// </summary>
+    public static async Task<Bitmap?> GetBitmapAsync(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return null;
+        if (Cache.TryGetValue(url, out var cached)) return cached;
+
+        Bitmap? bitmap;
+
+        // 本地文件（发布页的预览图）直接读盘
+        if (File.Exists(url))
+        {
+            bitmap = await Dispatcher.UIThread.InvokeAsync(() => new Bitmap(url));
+        }
+        else
+        {
+            using var response = await Http.GetAsync(url).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.Error.WriteLine($"[image] {(int)response.StatusCode} {url}");
+                return null;
+            }
+
+            var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+            if (bytes.Length == 0) return null;
+
+            bitmap = await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                using var stream = new MemoryStream(bytes);
+                return new Bitmap(stream);
+            });
+        }
+
+        if (bitmap is not null) Cache[url] = bitmap;
+        return bitmap;
     }
 }

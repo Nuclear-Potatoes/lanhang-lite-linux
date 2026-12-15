@@ -74,7 +74,9 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="x:String">
                             <Border Margin="0,0,6,6" CornerRadius="4" ClipToBounds="True"
-                                    Width="132" Height="132" Background="{DynamicResource SubtleFillBrush}">
+                                    Width="132" Height="132" Background="{DynamicResource SubtleFillBrush}"
+                                    Tag="{Binding}" DoubleTapped="OnMediaDoubleTapped"
+                                    ToolTip.Tip="双击查看大图">
                               <controls:RemoteImage SourceUrl="{Binding}" Stretch="UniformToFill" />
                             </Border>
                           </DataTemplate>

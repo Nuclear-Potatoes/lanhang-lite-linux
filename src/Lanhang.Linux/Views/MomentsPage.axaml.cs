@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using Lanhang.Linux.Services;
 using Lanhang.Linux.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,6 +38,27 @@ public partial class MomentsPage : UserControl
         if (scroll.Offset.Y + scroll.Viewport.Height < scroll.Extent.Height - 240) return;
 
         await _viewModel.LoadMoreIfNeededAsync();
+    }
+
+    /// <summary>双击配图看大图：复用缩略图已经下载好的 Bitmap，不再重复请求</summary>
+    private async void OnMediaDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not Control { Tag: string url } || string.IsNullOrWhiteSpace(url)) return;
+        e.Handled = true;
+
+        try
+        {
+            var bitmap = await Controls.RemoteImage.GetBitmapAsync(url);
+            if (bitmap is null) return;
+
+            var viewer = new ImageViewerWindow(bitmap);
+            if (TopLevel.GetTopLevel(this) is Window owner) viewer.Show(owner);
+            else viewer.Show();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("MomentsPage.OpenImage", ex);
+        }
     }
 
     private MomentFeedItem? Find(string? feedId) =>
