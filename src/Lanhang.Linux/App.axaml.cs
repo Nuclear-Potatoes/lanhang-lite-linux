@@ -20,8 +20,6 @@ namespace Lanhang.Linux;
 /// </summary>
 public partial class App : Application
 {
-    private static Mutex? _instanceMutex;
-
     public static IServiceProvider Services { get; private set; } = null!;
 
     public static MainWindow? MainWindowRef { get; private set; }
@@ -45,8 +43,18 @@ public partial class App : Application
             return;
         }
 
-        // 单实例：托盘常驻时第二次双击不该再开一个进程
-        _instanceMutex = new Mutex(true, "LanhangLite.Linux.Main", out var isFirst);
+        // 单实例：托盘常驻时再次从启动器点开，只唤回已有窗口，不再起第二个进程
+        if (!SingleInstance.Claim())
+        {
+            // 首实例可能刚启动、监听还没起来，短暂重试几次再退出
+            for (var i = 0; i < 10; i++)
+            {
+                if (SingleInstance.SignalShow()) break;
+                Thread.Sleep(200);
+            }
+
+            Environment.Exit(0);
+        }
 
         try
         {
@@ -75,6 +83,9 @@ public partial class App : Application
                 window.Show();
                 Console.WriteLine($"[app] shown visible={window.IsVisible} bounds={window.Bounds} state={window.WindowState}");
             }
+
+            // 窗口就绪后开始接收「唤回窗口」请求（从启动器/托盘再次打开）
+            SingleInstance.ListenForShow(() => MainWindowRef?.RestoreFromTray());
         }
         catch (Exception ex)
         {
