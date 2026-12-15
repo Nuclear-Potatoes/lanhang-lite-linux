@@ -136,11 +136,15 @@ public partial class FloatingScheduleWindow : Window
 
         var blocks = week is { } validWeek ? BlocksOf(source, dayIndex, validWeek) : [];
 
-        StageText.Text = isTomorrow
-            ? blocks.Count > 0
-                ? (dayFinished ? "明天 · 今天课程已结束" : "明天 · 今天没有课")
-                : (dayFinished ? "今天课程已结束 · 明天没有课" : "今天没有课 · 明天也没有课")
-            : "今天";
+        // 状态行顺带给出当天的课程节数：显示明天时提示「明天共几节」
+        var count = blocks.Count;
+        StageText.Text = count == 0
+            ? (isTomorrow
+                ? (dayFinished ? "今天已上完 · 明天没有课" : "今天没有课 · 明天也没有课")
+                : "今天没有课")
+            : isTomorrow
+                ? (dayFinished ? $"明天 · 共 {count} 节课 · 今天已上完" : $"明天 · 共 {count} 节课 · 今天没课")
+                : $"今天 · 共 {count} 节课";
 
         RenderCompact(blocks, isTomorrow);
         RenderExpanded(blocks, isTomorrow);
