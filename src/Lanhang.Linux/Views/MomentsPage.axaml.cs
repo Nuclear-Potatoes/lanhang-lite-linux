@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Lanhang.Linux.Services;
 using Lanhang.Linux.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,18 +41,22 @@ public partial class MomentsPage : UserControl
         await _viewModel.LoadMoreIfNeededAsync();
     }
 
-    /// <summary>双击配图看大图：复用缩略图已经下载好的 Bitmap，不再重复请求</summary>
-    private async void OnMediaDoubleTapped(object? sender, TappedEventArgs e)
+    /// <summary>双击配图看大图：带上这条动态的全部图片，支持左右翻页</summary>
+    private void OnMediaDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (sender is not Control { Tag: string url } || string.IsNullOrWhiteSpace(url)) return;
+        if (sender is not Control { Tag: string url } control || string.IsNullOrWhiteSpace(url)) return;
         e.Handled = true;
 
         try
         {
-            var bitmap = await Controls.RemoteImage.GetBitmapAsync(url);
-            if (bitmap is null) return;
+            // 最近的 ItemsControl 是配图列表，它的 DataContext 就是这条动态
+            var feed = control.FindAncestorOfType<ItemsControl>()?.DataContext as MomentFeedItem;
+            var urls = feed?.MediaUrls;
+            var index = urls is null ? 0 : Math.Max(0, urls.ToList().IndexOf(url));
 
-            var viewer = new ImageViewerWindow(bitmap);
+            urls ??= [url];
+
+            var viewer = new ImageViewerWindow(urls, index);
             if (TopLevel.GetTopLevel(this) is Window owner) viewer.Show(owner);
             else viewer.Show();
         }

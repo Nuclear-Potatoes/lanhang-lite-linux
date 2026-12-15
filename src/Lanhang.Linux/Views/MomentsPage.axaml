@@ -54,7 +54,7 @@
                     <StackPanel Grid.Column="1" Spacing="6">
                       <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding Author.Name}" FontWeight="SemiBold" FontSize="13" />
+                          <SelectableTextBlock Text="{Binding Author.Name}" FontWeight="SemiBold" FontSize="13" />
                           <TextBlock Text="{Binding TimeText}" Classes="hint"
                                      VerticalAlignment="Center" />
                         </StackPanel>
@@ -63,7 +63,7 @@
                                 Click="OnDeleteClick" Tag="{Binding FeedId}" />
                       </Grid>
 
-                      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+                      <TextBox Classes="copyable" Text="{Binding Text}" FontSize="13" />
 
                       <ItemsControl ItemsSource="{Binding MediaUrls}" IsVisible="{Binding HasMedia}">
                         <ItemsControl.ItemsPanel>
@@ -90,11 +90,7 @@
                       <ItemsControl ItemsSource="{Binding Comments}" IsVisible="{Binding HasComments}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate DataType="vm:MomentCommentView">
-                            <TextBlock FontSize="12" TextWrapping="Wrap" Margin="0,1">
-                              <Run Text="{Binding UserName}" FontWeight="SemiBold" />
-                              <Run Text="：" />
-                              <Run Text="{Binding Body}" />
-                            </TextBlock>
+                            <TextBox Classes="copyable" Text="{Binding DisplayText}" FontSize="12" Margin="0,1" />
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>

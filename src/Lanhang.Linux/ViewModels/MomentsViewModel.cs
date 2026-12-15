@@ -39,6 +39,9 @@ public sealed class MomentCommentView
     public string Body => string.IsNullOrEmpty(ReplyToName)
         ? Content
         : $"回复 {ReplyToName}：{Content}";
+
+    /// <summary>可复制的整行文本（评论用只读 TextBox 显示，无法保留分段的粗体）</summary>
+    public string DisplayText => $"{UserName}：{Body}";
 }
 
 /// <summary>

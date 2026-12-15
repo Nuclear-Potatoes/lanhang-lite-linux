@@ -10,11 +10,34 @@
   <Grid>
     <Image x:Name="PreviewImage" Stretch="Uniform" Margin="12" />
 
-    <Button Content="×" Click="OnCloseClick"
-            HorizontalAlignment="Right" VerticalAlignment="Top"
-            Margin="12" Width="34" Height="34" Padding="0"
-            FontSize="18" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+    <Grid VerticalAlignment="Top" Margin="12" ColumnDefinitions="*,Auto">
+      <TextBlock x:Name="Counter" Text="" Foreground="#CCCCCC" FontSize="12"
+                 VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="×" Click="OnCloseClick"
+              Width="34" Height="34" Padding="0"
+              FontSize="18" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+              Background="#55000000" Foreground="White" BorderThickness="0"
+              ToolTip.Tip="关闭（Esc）" />
+    </Grid>
+
+    <Button x:Name="PrevButton" Content="‹" Click="OnPrevClick"
+            HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+            Width="44" Height="72" Padding="0" FontSize="26"
+            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
             Background="#55000000" Foreground="White" BorderThickness="0"
-            ToolTip.Tip="关闭（Esc）" />
+            ToolTip.Tip="上一张（←）" />
+
+    <Button x:Name="NextButton" Content="›" Click="OnNextClick"
+            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+            Width="44" Height="72" Padding="0" FontSize="26"
+            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+            Background="#55000000" Foreground="White" BorderThickness="0"
+            ToolTip.Tip="下一张（→）" />
+
+    <Border x:Name="HintPanel" IsVisible="False"
+            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28"
+            Background="#CC000000" CornerRadius="4" Padding="14,8">
+      <TextBlock x:Name="HintText" Text="" Foreground="White" FontSize="13" />
+    </Border>
   </Grid>
 </Window>

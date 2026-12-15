@@ -123,6 +123,29 @@
     <Setter Property="Background" Value="{DynamicResource SubtleFillBrush}" />
   </Style>
 
+  <!-- 工作圈正文/评论：只读 TextBox，可以选中复制，外观保持普通文本，聚焦时不要描边 -->
+  <Style Selector="TextBox.copyable">
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+
+  <Style Selector="TextBox.copyable:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="TextBox.copyable:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <!-- 工作圈「赞 / 评论」前面的图标：与侧栏同一套描边，尺寸小一号 -->
   <Style Selector="Path.link-icon">
     <Setter Property="Width" Value="15" />
