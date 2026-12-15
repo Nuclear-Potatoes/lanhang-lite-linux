@@ -42,6 +42,7 @@ public sealed class WorkbenchProxy : IDisposable
 
     private HttpListener? _listener;
     private Uri? _upstream;
+    private string? _hallOrigin;
     private string _localOrigin = "";
     private bool _started;
 
@@ -56,7 +57,10 @@ public sealed class WorkbenchProxy : IDisposable
 
         var handler = new SocketsHttpHandler
         {
-            AllowAutoRedirect = true,
+            // 不自动跟随 302：跳转链（go.nchu.edu.cn → miniapp.app.nchu.edu.cn/api/auth）
+            // 必须逐跳经过本代理，才能每跳补头、并把 Set-Cookie 交给浏览器。
+            // 自动跟随会丢掉中间那跳的 Cookie，最终落在「请在客户端中打开」错误页。
+            AllowAutoRedirect = false,
             AutomaticDecompression = DecompressionMethods.All,
             UseCookies = false,
         };
@@ -70,6 +74,7 @@ public sealed class WorkbenchProxy : IDisposable
         _loginCookie = loginCookie ?? "";
         var target = new Uri(launchUrl);
         _upstream = new Uri($"{target.Scheme}://{target.Authority}");
+        _hallOrigin = _upstream.ToString().TrimEnd('/');
 
         if (!_started)
         {
@@ -119,8 +124,9 @@ public sealed class WorkbenchProxy : IDisposable
         {
             await ForwardAsync(context).ConfigureAwait(false);
         }
-        catch
+        catch (Exception ex)
         {
+            Console.Error.WriteLine($"[proxy] 502 {context.Request.Url?.PathAndQuery}: {ex.GetType().Name} {ex.Message}");
             try
             {
                 context.Response.StatusCode = 502;
@@ -137,7 +143,30 @@ public sealed class WorkbenchProxy : IDisposable
     {
         var request = context.Request;
         var path = request.Url?.PathAndQuery ?? "/";
+
+        // 页面级导航到另一个校园站点时，把「当前站点」切成它，并让浏览器地址回到根路径。
+        // 原因：子系统前端是 Vue Router 的 history 模式，匹配的是 location.pathname；
+        // 若地址还挂着 /__h/http/miniapp.app.nchu.edu.cn/... 前缀，pathname 匹配不到路由，
+        // 页面就只剩一个空的 <div id="app">，看起来就是白屏。
+        if (TrySplitVirtualHost(path, out var siteOrigin, out var sitePath) && IsDocumentRequest(request))
+        {
+            _upstream = new Uri(siteOrigin);
+            context.Response.StatusCode = 302;
+            context.Response.AppendHeader("Location", sitePath);
+            context.Response.Close();
+            return;
+        }
+
+        // 大厅页自身的刷新：站点可能已被磁贴切走，这里切回大厅站，否则刷新必然 404
+        if (IsDocumentRequest(request)
+            && path.StartsWith("/workbench/", StringComparison.Ordinal)
+            && _hallOrigin is not null)
+        {
+            _upstream = new Uri(_hallOrigin);
+        }
+
         var upstream = ResolveUpstream(path);
+        var site = SiteOf(upstream);
 
         using var message = new HttpRequestMessage(new HttpMethod(request.HttpMethod), upstream);
 
@@ -190,8 +219,11 @@ public sealed class WorkbenchProxy : IDisposable
 
             if (header.Key.Equals("Location", StringComparison.OrdinalIgnoreCase))
             {
-                // 交给浏览器跳转，但目标要在代理域下，否则又绕开伪装头
-                context.Response.AppendHeader("Location", Rewrite(string.Join(",", header.Value)));
+                // 交给浏览器跳转，但目标要在代理域下，否则又绕开伪装头；
+                // 相对 Location（如 miniapp 认证后的 /schedule）必须相对「当前上游」解析，
+                // 否则会错误地落到大厅站的主机上去
+                var rawLocation = string.Join(",", header.Value);
+                context.Response.AppendHeader("Location", ResolveLocation(upstream, rawLocation));
                 continue;
             }
             if (header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)) continue;
@@ -214,7 +246,7 @@ public sealed class WorkbenchProxy : IDisposable
                 text = Encoding.UTF8.GetString(body);
             }
 
-            var rewritten = Rewrite(text);
+            var rewritten = Rewrite(text, site);
             if (mediaType.Equals("text/html", StringComparison.OrdinalIgnoreCase))
             {
                 rewritten = InjectLoginScript(rewritten);
@@ -234,25 +266,74 @@ public sealed class WorkbenchProxy : IDisposable
 
         // /__h/<scheme>/<host>/rest → <scheme>://<host>/rest（原地址的协议要保留：
         // 不少子系统只开了 80，强行换 https 会连接被拒）
-        if (pathAndQuery.StartsWith("/__h/", StringComparison.Ordinal))
-        {
-            var rest = pathAndQuery["/__h/".Length..];
-            var first = rest.IndexOf('/');
-            var scheme = first < 0 ? "https" : rest[..first];
-            rest = first < 0 ? "" : rest[(first + 1)..];
-            var second = rest.IndexOf('/');
-            var host = second < 0 ? rest : rest[..second];
-            var tail = second < 0 ? "/" : rest[second..];
-            return new Uri($"{scheme}://{host}{tail}");
-        }
+        if (TrySplitVirtualHost(pathAndQuery, out var origin, out var rest)) return new Uri(origin + rest);
 
         return new Uri(_upstream, pathAndQuery);
     }
 
     /// <summary>把响应里的校园域名换成代理地址，页面后续请求才会回到这里</summary>
-    private string Rewrite(string text) =>
-        // 带上端口一起匹配：只换主机名会把 https://host:1446 拼成 127.0.0.1:port:1446
-        CampusHost.Replace(text, match => $"{_localOrigin}/__h/{match.Groups[1].Value}/{match.Groups[2].Value}");
+    private string Rewrite(string text, string siteOrigin) =>
+        // 带上端口一起匹配：只换主机名会把 https://host:1446 拼成 127.0.0.1:port:1446。
+        // 当前站点要抹成根路径（SPA 的路由与相对资源都按根解析），其他站点才加 /__h/ 前缀
+        CampusHost.Replace(text, match =>
+        {
+            var origin = $"{match.Groups[1].Value}://{match.Groups[2].Value}";
+            return string.Equals(origin, siteOrigin, StringComparison.OrdinalIgnoreCase)
+                ? ""
+                : $"{_localOrigin}/__h/{match.Groups[1].Value}/{match.Groups[2].Value}";
+        });
+
+    private static string SiteOf(Uri uri) => $"{uri.Scheme}://{uri.Authority}";
+
+    /// <summary>顶层导航请求（文档）才切换当前站点，脚本/图片/接口等资源不能切</summary>
+    private static bool IsDocumentRequest(HttpListenerRequest request)
+    {
+        var dest = request.Headers["Sec-Fetch-Dest"];
+        if (!string.IsNullOrEmpty(dest)) return dest.Equals("document", StringComparison.OrdinalIgnoreCase);
+        return (request.Headers["Accept"] ?? "").Contains("text/html", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>/__h/&lt;scheme&gt;/&lt;host&gt;/rest → (&lt;scheme&gt;://&lt;host&gt;, /rest)</summary>
+    private static bool TrySplitVirtualHost(string pathAndQuery, out string origin, out string rest)
+    {
+        origin = "";
+        rest = "";
+        if (!pathAndQuery.StartsWith("/__h/", StringComparison.Ordinal)) return false;
+
+        var body = pathAndQuery["/__h/".Length..];
+        var first = body.IndexOf('/');
+        if (first < 0) return false;
+        var scheme = body[..first];
+
+        body = body[(first + 1)..];
+        var second = body.IndexOf('/');
+        if (second < 0) return false;
+
+        origin = $"{scheme}://{body[..second]}";
+        rest = body[second..];
+        return true;
+    }
+
+    /// <summary>
+    /// 解析跳转目标：绝对地址直接改写；相对地址要先相对上游主机补全，
+    /// 否则浏览器会把 /schedule 挂到代理根下，代理再按大厅站去请求，必然 404。
+    /// </summary>
+    private string ResolveLocation(Uri upstream, string location)
+    {
+        if (string.IsNullOrWhiteSpace(location)) return location;
+
+        var site = SiteOf(upstream);
+
+        // 不能拿 UriKind.Absolute 判断绝对地址：在 Linux 上 "/schedule" 会被当成
+        // file:///schedule 而返回 true，于是相对跳转被原样交出去，浏览器挂到代理根下。
+        if (location.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            location.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return Rewrite(location, site);
+
+        if (!Uri.TryCreate(upstream, location, out var combined)) return location;
+
+        return Rewrite(combined.ToString(), site);
+    }
 
     /// <summary>
     /// 官方客户端在页面脚本执行前把 window.loginCode / window.loginCookie 塞进网页
