@@ -121,7 +121,7 @@ Exec=$INSTALL_DIR/Lanhang.Linux
 Icon=$INSTALL_DIR/app-256.png
 Terminal=false
 Categories=Education;Network;
-StartupWMClass=Lanhang.Linux
+StartupWMClass=lanhang-lite
 EOF
 command -v update-desktop-database >/dev/null 2>&1 &&
     update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
